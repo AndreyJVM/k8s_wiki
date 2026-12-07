@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timeserver-probes
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: timeserver-probes
+  template:
+    metadata:
+      labels:
+        app: timeserver-probes
+    spec:
+      containers:
+        - name: timeserver-container
+          image: docker.io/wdenniss/timeserver:1
+          ports:
+            - containerPort: 80
+          # 1. StartupProbe: защищает медленно стартующие приложения.
+          # Пока startupProbe не пройдёт успешно, readiness и liveness не запускаются.
+          startupProbe:
+            httpGet:
+              path: /
+              port: 80
+            failureThreshold: 12
+            periodSeconds: 5
+          # 2. ReadinessProbe: определяет, готов ли Pod принимать трафик от Service.
+          readinessProbe:
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            httpGet:
+              path: /
+              port: 80
+              scheme: HTTP
+            timeoutSeconds: 2
+            failureThreshold: 1
+            successThreshold: 1
+          # 3. LivenessProbe: определяет, жив ли процесс. При провале kubelet перезапустит контейнер.
+          livenessProbe:
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            httpGet:
+              path: /
+              port: 80
+              scheme: HTTP
+            timeoutSeconds: 5
+            failureThreshold: 3
+            successThreshold: 1

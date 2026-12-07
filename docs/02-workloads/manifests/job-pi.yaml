@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: calculate-pi
+spec:
+  # Сколько успешных завершений нужно (для параллельных задач)
+  completions: 1
+  # Сколько подов запускать одновременно
+  parallelism: 1
+  # Максимум попыток перезапуска при ошибке
+  backoffLimit: 3
+  # Автоудаление завершённого Job через 120 секунд (чтобы не копить мусор)
+  ttlSecondsAfterFinished: 120
+  template:
+    spec:
+      # Для Job допустимы только Never или OnFailure (Always запрещён!)
+      restartPolicy: Never
+      containers:
+        - name: pi
+          image: perl:5.38
+          command: ["perl", "-Mbignum=bpi", "-wle", "print bpi(500)"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

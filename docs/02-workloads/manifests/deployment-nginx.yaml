@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-nginx
+  labels:
+    app: web-nginx
+spec:
+  replicas: 3
+  # Сколько старых ReplicaSet хранить для возможности быстрого отката (kubectl rollout undo)
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: web-nginx
+  template:
+    metadata:
+      labels:
+        app: web-nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-nginx-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: web-nginx
+  ports:
+    - name: http
+      port: 8080        # Порт самого Service внутри кластера
+      targetPort: 80    # Порт контейнера в Pod

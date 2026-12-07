@@ -2,6 +2,7 @@ from reloading import reloading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from datetime import datetime
 
+
 class RequestHandler(BaseHTTPRequestHandler):
     @reloading
     def do_GET(self):
@@ -9,10 +10,11 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.send_header('Content-type', 'text/plain')
         self.end_headers()
         now = datetime.now()
-        respons_string = now.strftime("The time is %H:%M, UTC.")
-        self.wfile.write(bytes(respons_string, "utf-8"))
+        response_string = now.strftime("The time is %H:%M, UTC.")
+        self.wfile.write(bytes(response_string, "utf-8"))
 
-def startServer():
+
+def start_server():
     try:
         server = ThreadingHTTPServer(('', 80), RequestHandler)
         print("Listening on " + ":".join(map(str, server.server_address)))
@@ -22,4 +24,4 @@ def startServer():
 
 
 if __name__ == '__main__':
-    startServer()
+    start_server()

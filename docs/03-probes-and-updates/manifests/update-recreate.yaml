@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timeserver-recreate
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: timeserver-recreate
+  # Сначала полностью удаляет все старые поды, и только потом создаёт новые.
+  # Возникает короткий простой, но две версии никогда не работают одновременно.
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: timeserver-recreate
+    spec:
+      containers:
+        - name: timeserver-container
+          image: docker.io/wdenniss/timeserver:3
+          ports:
+            - containerPort: 80

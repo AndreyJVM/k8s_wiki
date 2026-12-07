@@ -1,0 +1,59 @@
+# 1. Текущая «синяя» (blue) версия v1
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timeserver-blue
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: timeserver-bg
+      slot: blue
+  template:
+    metadata:
+      labels:
+        app: timeserver-bg
+        slot: blue
+    spec:
+      containers:
+        - name: timeserver-container
+          image: docker.io/wdenniss/timeserver:1
+          ports:
+            - containerPort: 80
+---
+# 2. Новая «зелёная» (green) версия v3, разворачивается параллельно
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timeserver-green
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: timeserver-bg
+      slot: green
+  template:
+    metadata:
+      labels:
+        app: timeserver-bg
+        slot: green
+    spec:
+      containers:
+        - name: timeserver-container
+          image: docker.io/wdenniss/timeserver:3
+          ports:
+            - containerPort: 80
+---
+# 3. Service направляет трафик в выбранный слот (поменяйте slot: blue -> green для переключения)
+apiVersion: v1
+kind: Service
+metadata:
+  name: timeserver-bg-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: timeserver-bg
+    slot: blue
+  ports:
+    - port: 80
+      targetPort: 80

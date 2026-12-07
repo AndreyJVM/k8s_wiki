@@ -1,0 +1,45 @@
+--- # Разделитель между несколькими YAML-документами в одном файле
+apiVersion: v1
+kind: Service
+metadata:
+  name: bomberman
+  labels: # Метки для поиска и группировки самого Service
+    app: bomberman
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8000 # Внешний порт Service внутри кластера
+      protocol: TCP
+      targetPort: 8000 # Порт внутри контейнера, куда перенаправляется трафик
+  selector:
+    app: bomberman # Service отправляет трафик во все готовые Pod с этой меткой
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bomberman-deployment
+  labels:
+    app: bomberman
+spec:
+  replicas: 1
+  selector:
+    matchLabels: # Deployment управляет ReplicaSet/Pod с этими метками
+      app: bomberman
+  template: # Шаблон для создания подов
+    metadata:
+      labels:
+        app: bomberman
+    spec:
+      containers:
+        - name: bomberman
+          image: "andreyvorobevaqa/mycool:bomberman"
+          imagePullPolicy: Always # Всегда проверять/скачивать актуальный образ
+          resources:
+            requests: # Минимум ресурсов, гарантированный планировщиком при размещении Pod
+              memory: 100Mi
+              cpu: 100m
+            limits: # Потолок потребления (при превышении memory -> OOMKilled, cpu -> throttling)
+              memory: 400Mi
+              cpu: "1"
+          ports:
+            - containerPort: 8000

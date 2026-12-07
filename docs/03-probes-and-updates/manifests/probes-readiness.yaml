@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timeserver-readiness
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: timeserver-readiness
+  template:
+    metadata:
+      labels:
+        app: timeserver-readiness
+    spec:
+      containers:
+        - name: timeserver-container
+          image: docker.io/wdenniss/timeserver:1
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            # Начальная задержка перед первой проверкой (сек)
+            initialDelaySeconds: 15
+            # Интервал между проверками (сек)
+            periodSeconds: 30
+            # HTTP GET-запрос на путь / порта 80
+            httpGet:
+              path: /
+              port: 80
+              scheme: HTTP
+            # Таймаут ожидания ответа (сек)
+            timeoutSeconds: 2
+            # Сколько ошибок подряд переводят Pod в состояние NotReady (убирается из Service)
+            failureThreshold: 1
+            # Сколько успешных ответов подряд возвращают Pod в Ready
+            successThreshold: 1

@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: periodic-hello
+spec:
+  # Каждую минуту (формат cron: мин час день месяц день_недели)
+  schedule: "*/1 * * * *"
+  # Что делать, если предыдущий запуск ещё не завершился: Allow | Forbid | Replace
+  concurrencyPolicy: Forbid
+  # Сколько последних успешных и упавших Job хранить в истории
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 180
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: hello
+              image: busybox:1.36
+              command:
+                - sh
+                - -c
+                - 'echo "[$(date -u)] Periodic task executed successfully!"'
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 32Mi
+                limits:
+                  cpu: 100m
+                  memory: 64Mi
